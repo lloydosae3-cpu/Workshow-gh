@@ -1,0 +1,377 @@
+/* ========== BASIC SETUP ========== */
+:root {
+  --black: #0a0a0a;
+  --dark: #1a1a1a;
+  --yellow: #ffc800;
+  --green: #25d366;
+  --white: #ffffff;
+  --grey: #9a9a9a;
+  --nav-h: 60px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  background: var(--black);
+  color: var(--white);
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  color: inherit;
+  background: none;
+}
+
+.hidden { display: none !important; }
+.muted  { color: var(--grey); font-size: 14px; margin: 4px 0; }
+
+/* ========== TOP BAR (logo + categories) ========== */
+#topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 50;
+  padding: env(safe-area-inset-top) 0 6px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.85), rgba(0,0,0,0));
+}
+
+.topbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 4px;
+}
+
+.logo { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+.logo span { color: var(--yellow); }
+
+.icon-btn { font-size: 22px; padding: 6px 10px; }
+
+#categories {
+  display: flex;
+  gap: 8px;
+  padding: 6px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#categories::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.15);
+  font-size: 14px;
+  font-weight: 600;
+}
+.chip.active {
+  background: var(--yellow);
+  color: var(--black);
+}
+
+/* ========== PAGES ========== */
+#app {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+}
+
+.page {
+  display: none;
+  height: 100%;
+  overflow-y: auto;
+  padding: 120px 14px 20px;  /* space for the top bar */
+}
+.page.active { display: block; }
+
+.page-title {
+  font-size: 20px;
+  margin: 10px 0;
+  color: var(--yellow);
+}
+
+/* ========== FEED (the TikTok part) ========== */
+#page-feed { padding: 0; }
+
+
+#feed {
+  height: 100%;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;      /* swipe snaps to one video */
+  scrollbar-width: none;
+    overscroll-behavior-y: contain;
+}
+#feed::-webkit-scrollbar { display: none; }
+
+.video-card {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: var(--black);
+  overflow: hidden;
+}
+
+.video-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--black);
+}
+
+/* dark fade at the bottom so text is easy to read */
+.video-card::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 55%;
+  background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0));
+  pointer-events: none;
+}
+
+/* artisan info, bottom left */
+.video-info {
+  position: absolute;
+  left: 14px;
+  right: 90px;
+  bottom: 18px;
+  z-index: 5;
+}
+.video-info .artisan-name {
+  font-size: 18px;
+  font-weight: 800;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+.video-info .badge { margin-left: 6px; }
+.video-info .trade-tag {
+  display: inline-block;
+  background: var(--yellow);
+  color: var(--black);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-bottom: 6px;
+}
+.video-info .video-title { font-size: 15px; margin-bottom: 4px; }
+.video-info .video-meta  { font-size: 13px; color: #ddd; margin-bottom: 10px; }
+
+/* like + save buttons, right side */
+.side-actions {
+  position: absolute;
+  right: 12px;
+  bottom: 26px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 30px;
+  line-height: 1;
+}
+.action-btn small { font-size: 12px; margin-top: 4px; font-weight: 700; }
+.action-btn.active { color: var(--yellow); }
+
+.empty {
+  text-align: center;
+  color: var(--grey);
+  padding-top: 40vh;
+}
+
+/* ========== WHATSAPP BUTTON ========== */
+.btn-whatsapp {
+  display: inline-block;
+  background: var(--green);
+  color: var(--white);
+  font-weight: 800;
+  font-size: 15px;
+  padding: 10px 18px;
+  border-radius: 24px;
+  text-decoration: none;
+}
+
+/* ========== VERIFIED BADGE ========== */
+.badge {
+  background: var(--yellow);
+  color: var(--black);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 10px;
+  vertical-align: middle;
+}
+
+/* ========== VIDEO GRID (saved + profile) ========== */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.video-grid .thumb {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  background: var(--dark);
+  overflow: hidden;
+  border-radius: 6px;
+}
+.video-grid .thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.video-grid .thumb span {
+  position: absolute;
+  left: 4px; right: 4px; bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* ========== PROFILE PAGE ========== */
+.profile-head { text-align: center; padding-bottom: 14px; }
+.profile-photo {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--yellow);
+  margin-bottom: 10px;
+}
+.profile-head h2 { font-size: 22px; margin-bottom: 4px; }
+.profile-head .btn-whatsapp { margin-top: 10px; }
+
+/* ========== FORMS (post video + login) ========== */
+.form { display: flex; flex-direction: column; gap: 8px; }
+.form label { font-size: 14px; color: var(--yellow); margin-top: 6px; }
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;            /* 16px stops iPhone zooming in */
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: var(--dark);
+  color: var(--white);
+}
+
+.btn-primary {
+  background: var(--yellow);
+  color: var(--black);
+  font-weight: 800;
+  font-size: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  margin-top: 12px;
+  width: 100%;
+}
+.btn-ghost {
+  color: var(--grey);
+  padding: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+progress { width: 100%; height: 10px; }
+
+/* ========== POPUPS (search + login) ========== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#searchBox { align-items: flex-start; padding-top: 40px; }
+
+.search-row { display: flex; gap: 8px; width: 100%; }
+
+.modal {
+  width: 100%;
+  max-width: 380px;
+  background: var(--dark);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal h2 { color: var(--yellow); }
+
+/* ========== BOTTOM NAVIGATION ========== */
+#bottomnav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 60;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--black);
+  border-top: 1px solid #222;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 22px;
+  color: var(--grey);
+  flex: 1;
+}
+.nav-btn span { font-size: 11px; margin-top: 2px; }
+.nav-btn.active { color: var(--yellow); }
+
+.nav-btn.post-btn {
+  flex: 0 0 auto;
+  background: var(--yellow);
+  color: var(--black);
+  width: 52px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* ========== BIGGER SCREENS (so it still looks OK on a laptop) ========== */
+@media (min-width: 600px) {
+  body { max-width: 480px; margin: 0 auto; }
+  #topbar, #app, #bottomnav { max-width: 480px; margin: 0 auto; }
+}
+/* TikTok-style side buttons */
+.avatar-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--yellow);
+  object-fit: cover;
+  background: #222;
+}
+.action-btn { color: var(--white); }
+.action-btn svg { filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6)); }
+.action-btn small { text-shadow: 0 1px 3px #000; }
+.btn-like.active { color: #ff2d55; }
+.btn-save.active { color: var(--yellow); }
+
+/* remove the box that appears after tapping a button */
+button:focus,
+button:focus-visible {
+  outline: none;
+}
