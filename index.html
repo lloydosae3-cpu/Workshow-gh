@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Watch artisans at work and contact them on WhatsApp.">
+  <title>WorkShow GH</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script>
+    // shows a red bar with the error, so we can see what went wrong
+    window.onerror = function (msg, src, line) {
+      var d = document.createElement("div");
+      d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:2000;background:#b00020;color:#fff;padding:8px;font-size:12px";
+      d.textContent = "Error: " + msg + " (" + String(src).split("/").pop() + ":" + line + ")";
+      (document.body || document.documentElement).appendChild(d);
+    };
+  </script>
+</head>
+<body>
+
+  <!-- ========== SPLASH SCREEN ========== -->
+  <div id="splash">
+    <img src="icon-192.png" alt="" onerror="this.style.display='none'">
+    <h1>Work<span>Show</span> GH</h1>
+  </div>
+  <script>
+    // the splash always disappears after 4 seconds, whatever happens
+    setTimeout(function () {
+      var s = document.getElementById("splash");
+      if (s) s.className = "hide";
+    }, 4000);
+  </script>
+
+  <!-- ========== TOP BAR ========== -->
+  <header id="topbar">
+    <div class="topbar-row">
+      <h1 class="logo">Work<span>Show</span> GH</h1>
+      <button id="btnSearch" class="icon-btn" aria-label="Search">🔍</button>
+    </div>
+
+    <!-- Near me + categories -->
+    <nav id="categories">
+      <button class="near-chip" id="chipNear">📍 Near me</button>
+      <button class="chip active" data-cat="All">All</button>
+      <button class="chip" data-cat="Plumber">Plumber</button>
+      <button class="chip" data-cat="Electrician">Electrician</button>
+      <button class="chip" data-cat="Carpenter">Carpenter</button>
+      <button class="chip" data-cat="Tailor">Tailor</button>
+      <button class="chip" data-cat="Hair">Hair</button>
+      <button class="chip" data-cat="Makeup">Makeup</button>
+      <button class="chip" data-cat="Cleaning">Cleaning</button>
+    </nav>
+  </header>
+
+  <!-- ========== MAIN PAGES ========== -->
+  <main id="app">
+
+    <!-- PAGE 1: HOME FEED -->
+    <section id="page-feed" class="page active">
+      <div id="feed"></div>
+      <p id="feedEmpty" class="empty hidden">No videos found. Try another search.</p>
+    </section>
+
+    <!-- PAGE 2: SAVED VIDEOS -->
+    <section id="page-saved" class="page">
+      <h2 class="page-title">Saved Videos</h2>
+      <div id="savedList" class="video-grid"></div>
+    </section>
+
+    <!-- PAGE 3: PROFILE -->
+    <section id="page-profile" class="page">
+      <button id="btnMore" class="more-btn hidden" aria-label="Settings">⋮</button>
+
+      <div class="profile-head">
+        <img id="profPhoto" class="profile-photo" src="icon-192.png" alt="Profile photo">
+        <div class="name-row">
+          <h2 id="profName"></h2>
+          <button id="btnAccounts" class="chev hidden" aria-label="Accounts">▾</button>
+        </div>
+        <p id="profTrade" class="muted"></p>
+        <p id="profArea" class="muted"></p>
+        <p id="profPhone" class="muted"></p>
+        <a id="profWhatsapp" class="btn-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <h3 class="page-title">Videos</h3>
+      <div id="profVideos" class="video-grid"></div>
+    </section>
+
+    <!-- PAGE 4: POST VIDEO -->
+    <section id="page-post" class="page">
+      <h2 class="page-title">Post a Video</h2>
+      <div id="postForm" class="form">
+        <label>Video (15 seconds to 5 minutes)</label>
+        <input type="file" id="postFile" accept="video/*">
+
+        <label>Caption</label>
+        <textarea id="postTitle" rows="3" maxlength="150" placeholder="Describe your work. Add hashtags like #plumber #madina"></textarea>
+        <p class="muted">Hashtags help customers find you.</p>
+
+        <label>Trade</label>
+        <input type="text" id="postTrade" list="tradeList" placeholder="e.g. Plumber, Welder, Mason" maxlength="30">
+        <datalist id="tradeList">
+          <option value="Plumber">
+          <option value="Electrician">
+          <option value="Carpenter">
+          <option value="Tailor">
+          <option value="Hair stylist">
+          <option value="Makeup artist">
+          <option value="Cleaning">
+          <option value="Mason">
+          <option value="Welder">
+          <option value="Painter">
+        </datalist>
+
+        <label>Area</label>
+        <input type="text" id="postArea" placeholder="e.g. Madina, Accra">
+
+        <label>WhatsApp number</label>
+        <input type="tel" id="postWhatsapp" placeholder="e.g. 0241234567">
+
+        <label>Your location (optional)</label>
+        <button type="button" id="btnLocate" class="btn-ghost location-btn">📍 Use my current location</button>
+        <p id="locMsg" class="muted"></p>
+
+        <progress id="postProgress" class="hidden" value="0" max="100"></progress>
+        <button id="btnUpload" class="btn-primary">Upload Video</button>
+        <p id="postMsg" class="muted"></p>
+      </div>
+    </section>
+
+    <!-- PAGE 5: SETTINGS -->
+    <section id="page-settings" class="page">
+      <div class="settings-head">
+        <button id="btnSettingsBack" class="icon-btn">←</button>
+        <h2>Settings</h2>
+      </div>
+
+      <p class="settings-group">LOCATION</p>
+      <div class="settings-row" id="rowNear">
+        <span>Show nearby videos first</span>
+        <span class="switch" id="switchNear"></span>
+      </div>
+
+      <p class="settings-group">SUPPORT</p>
+      <button class="settings-row" id="rowSupport"><span>Help Center</span><span>›</span></button>
+
+      <p class="settings-group">ABOUT</p>
+      <button class="settings-row" data-info="guidelines"><span>Community Guidelines</span><span>›</span></button>
+      <button class="settings-row" data-info="terms"><span>Terms of Service</span><span>›</span></button>
+      <button class="settings-row" data-info="privacy"><span>Privacy Policy</span><span>›</span></button>
+
+      <p class="settings-group">LOGIN</p>
+      <button class="settings-row" id="rowSwitch"><span>Switch account</span><span>⇄</span></button>
+      <button class="settings-row danger" id="rowLogout"><span>Log out</span><span>⎋</span></button>
+
+      <p class="settings-version">WorkShow GH v1.0</p>
+    </section>
+
+    <!-- PAGE 6: INFO TEXT (guidelines, terms, privacy) -->
+    <section id="page-info" class="page">
+      <div class="settings-head">
+        <button id="btnInfoBack" class="icon-btn">←</button>
+        <h2 id="infoTitle"></h2>
+      </div>
+      <div id="infoBody" class="info-body"></div>
+    </section>
+
+  </main>
+
+  <!-- ========== SEARCH (with history) ========== -->
+  <div id="searchBox" class="overlay hidden">
+    <div class="search-wrap">
+      <div class="search-row">
+        <input type="search" id="searchInput" placeholder="Try: Plumber in Madina" enterkeyhint="search">
+        <button id="btnSearchClose" class="icon-btn">✖</button>
+      </div>
+      <div id="searchHistory" class="history"></div>
+    </div>
+  </div>
+
+  <!-- ========== SIGN IN POPUP ========== -->
+  <div id="loginBox" class="overlay hidden">
+    <div class="modal">
+      <h2>Sign in to WorkShow GH</h2>
+      <p class="muted">Post your work, like videos and manage your profile.</p>
+      <button id="btnGoogle" class="btn-primary">Continue with Google</button>
+      <p id="loginMsg" class="muted"></p>
+      <button id="btnLoginClose" class="btn-ghost">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ========== ACCOUNTS POPUP ========== -->
+  <div id="accountsBox" class="overlay hidden">
+    <div class="modal">
+      <h2>Accounts</h2>
+      <div id="accountsList"></div>
+      <button id="btnAddAccount" class="btn-primary">Switch or add account</button>
+      <button id="btnAccountsClose" class="btn-ghost">Close</button>
+    </div>
+  </div>
+
+  <!-- ========== BOTTOM NAVIGATION ========== -->
+  <nav id="bottomnav">
+    <button class="nav-btn active" data-page="feed">🏠<span>Home</span></button>
+    <button class="nav-btn" data-page="saved">🔖<span>Saved</span></button>
+    <button class="nav-btn post-btn" data-page="post">+</button>
+    <button class="nav-btn" data-page="profile">👤<span>Profile</span></button>
+  </nav>
+
+  <!-- ========== FIREBASE (loaded from the internet) ========== -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- ========== YOUR FILES ========== -->
+  <script src="firebase.js"></script>
+  <script src="app.js"></script>
+
+  <!-- Register the service worker so the app can be installed -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js");
+      });
+    }
+  </script>
+</body>
+</html>
+<!-- END OF FILE -->
