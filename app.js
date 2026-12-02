@@ -686,7 +686,7 @@ on("btnUpload", "click", function () {
 });
 
 // ---------- 13b. SETTINGS ----------
-const SUPPORT_PHONE = "233XXXXXXXXX";    // put your support WhatsApp number here, like 233241234567
+const SUPPORT_PHONE = "233241573199";    // put your support WhatsApp number here, like 233241234567
 
 // Simple starting texts. Have them checked before the Play Store version.
 const INFO = {
